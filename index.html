@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Robot Runner Game</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            background: #111;
+            border: 3px solid #00f0ff;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = 500;
+        canvas.height = 400;
+
+        // Robot player
+        let robot = {
+            x: 220, y: 350, width: 40, height: 40,
+            color: "#00f0ff",
+            dy: 0, gravity: 0.5, jumpPower: -10, grounded: true
+        };
+
+        // Obstacles
+        let obstacles = [];
+        let score = 0;
+
+        // Draw Robot
+        function drawRobot() {
+            ctx.fillStyle = robot.color;
+            ctx.fillRect(robot.x, robot.y, robot.width, robot.height);
+
+            // Eyes (cute robot look)
+            ctx.fillStyle = "black";
+            ctx.fillRect(robot.x + 10, robot.y + 10, 5, 5);
+            ctx.fillRect(robot.x + 25, robot.y + 10, 5, 5);
+        }
+
+        // Draw Score
+        function drawScore() {
+            ctx.fillStyle = "white";
+            ctx.font = "16px Arial";
+            ctx.fillText("Score: " + score, 10, 20);
+        }
+
+        // Update Game
+        function update() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw robot
+            drawRobot();
+
+            // Gravity effect
+            robot.y += robot.dy;
+            if (!robot.grounded) {
+                robot.dy += robot.gravity;
+            }
+
+            // Ground check
+            if (robot.y + robot.height >= canvas.height) {
+                robot.y = canvas.height - robot.height;
+                robot.dy = 0;
+                robot.grounded = true;
+            }
+
+            // Obstacles update
+            ctx.fillStyle = "red";
+            obstacles.forEach((obstacle, index) => {
+                obstacle.y += 3; // falling down
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+
+                // Collision check
+                if (
+                    robot.x < obstacle.x + obstacle.width &&
+                    robot.x + robot.width > obstacle.x &&
+                    robot.y < obstacle.y + obstacle.height &&
+                    robot.height + robot.y > obstacle.y
+                ) {
+                    alert("Game Over! Final Score: " + score);
+                    document.location.reload();
+                }
+
+                if (obstacle.y > canvas.height) {
+                    obstacles.splice(index, 1);
+                    score++;
+                }
+            });
+
+            drawScore();
+            requestAnimationFrame(update);
+        }
+
+        // Controls
+        document.addEventListener("keydown", (e) => {
+            if (e.code === "ArrowLeft" && robot.x > 0) {
+                robot.x -= 20;
+            }
+            if (e.code === "ArrowRight" && robot.x + robot.width < canvas.width) {
+                robot.x += 20;
+            }
+            if (e.code === "Space" && robot.grounded) {
+                robot.dy = robot.jumpPower;
+                robot.grounded = false;
+            }
+        });
+
+        // Generate obstacles
+        setInterval(() => {
+            let x = Math.random() * (canvas.width - 30);
+            obstacles.push({ x: x, y: -20, width: 30, height: 30 });
+        }, 1500);
+
+        update();
+    </script>
+</body>
+
+</html>
